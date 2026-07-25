@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Speed-Rechner">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+<title>BDS Speed-Rechner</title>
+</head>
+<body>
+<div class="app">
+
+  <header class="app-header">
+    <h1>BDS Speed-Rechner</h1>
+    <nav class="tabs">
+      <button class="tab active" data-tab="neu" type="button">Neue Session</button>
+      <button class="tab" data-tab="verlauf" type="button">Verlauf</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <section id="view-neu" class="view active">
+      <form id="session-form" autocomplete="off">
+
+        <div class="card">
+          <h2>Kopf</h2>
+
+          <div class="field">
+            <label for="schuetze">Schützen-Name</label>
+            <input type="text" id="schuetze" list="schuetzen-liste" placeholder="Name eingeben" required>
+            <datalist id="schuetzen-liste"></datalist>
+          </div>
+
+          <div class="field">
+            <label>Waffenart</label>
+            <div class="btn-group" data-group="waffenart">
+              <button type="button" data-value="Kurzwaffe">Kurzwaffe</button>
+              <button type="button" data-value="Büchse">Büchse</button>
+              <button type="button" data-value="Flinte">Flinte</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Kaliber</label>
+            <div class="btn-group" data-group="kaliber">
+              <button type="button" data-value="Kleinkaliber">Kleinkaliber</button>
+              <button type="button" data-value="Großkaliber">Großkaliber</button>
+              <button type="button" data-value="Flintenlaufgeschosse">Flintenlaufgeschosse</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Zeiten</h2>
+          <div class="zeiten-grid" id="zeiten-grid">
+            <div class="field">
+              <label for="zeit-1">Zeit 1</label>
+              <input type="number" id="zeit-1" class="zeit-input" inputmode="decimal" step="0.01" min="0" placeholder="0,00">
+            </div>
+            <div class="field">
+              <label for="zeit-2">Zeit 2</label>
+              <input type="number" id="zeit-2" class="zeit-input" inputmode="decimal" step="0.01" min="0" placeholder="0,00">
+            </div>
+            <div class="field">
+              <label for="zeit-3">Zeit 3</label>
+              <input type="number" id="zeit-3" class="zeit-input" inputmode="decimal" step="0.01" min="0" placeholder="0,00">
+            </div>
+            <div class="field">
+              <label for="zeit-4">Zeit 4</label>
+              <input type="number" id="zeit-4" class="zeit-input" inputmode="decimal" step="0.01" min="0" placeholder="0,00">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Treffer</h2>
+          <div class="treffer-grid">
+            <div class="field">
+              <label for="treffer-10">10er-Treffer</label>
+              <input type="number" id="treffer-10" class="treffer-input" inputmode="numeric" min="0" max="20" step="1" placeholder="0">
+            </div>
+            <div class="field">
+              <label for="treffer-7">7er-Treffer</label>
+              <input type="number" id="treffer-7" class="treffer-input" inputmode="numeric" min="0" max="20" step="1" placeholder="0">
+            </div>
+            <div class="field">
+              <label for="treffer-fehler">Fehler</label>
+              <input type="number" id="treffer-fehler" class="treffer-input" inputmode="numeric" min="0" max="20" step="1" placeholder="0">
+            </div>
+          </div>
+          <div class="shot-hint" id="shot-hint">0 / 20 Schuss erfasst</div>
+        </div>
+
+        <div class="card result-card">
+          <h2>Ergebnis</h2>
+          <div class="result-grid">
+            <div class="result-item">
+              <span>Ergebnis der Treffer</span>
+              <strong id="res-treffer">0</strong>
+            </div>
+            <div class="result-item">
+              <span>Ergebnis der Zeiten</span>
+              <strong id="res-zeiten">0</strong>
+            </div>
+            <div class="result-item result-final">
+              <span>Endergebnis</span>
+              <strong id="res-endergebnis">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="button" id="btn-reset" class="btn-secondary">Zurücksetzen</button>
+          <button type="submit" id="btn-save" class="btn-primary">Speichern</button>
+        </div>
+
+      </form>
+    </section>
+
+    <section id="view-verlauf" class="view">
+      <div class="card">
+        <input type="text" id="filter-schuetze" placeholder="Nach Schütze filtern…">
+      </div>
+      <div id="verlauf-liste" class="verlauf-liste"></div>
+    </section>
+
+  </main>
+</div>
+
+<div id="detail-modal" class="modal" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal-content">
+    <div id="detail-content"></div>
+    <div class="modal-actions">
+      <button id="modal-delete" class="btn-danger" type="button">Eintrag löschen</button>
+      <button id="modal-close" class="btn-secondary" type="button">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
