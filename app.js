@@ -53,7 +53,10 @@
       inp.addEventListener("input", calculate);
     });
     [els.treffer10, els.treffer7, els.trefferFehler].forEach(function (inp) {
-      inp.addEventListener("input", calculate);
+      inp.addEventListener("input", function () {
+        clampTrefferInput(inp);
+        calculate();
+      });
     });
 
     els.tabs.forEach(function (tab) {
@@ -100,6 +103,24 @@
 
   function round2(n) {
     return Math.round(n * 100) / 100;
+  }
+
+  function clampTrefferInput(changedInput) {
+    var raw = parseInt(changedInput.value, 10);
+    if (isNaN(raw) || raw < 0) {
+      if (changedInput.value !== "") changedInput.value = 0;
+      raw = 0;
+    }
+
+    var others = [els.treffer10, els.treffer7, els.trefferFehler]
+      .filter(function (inp) { return inp !== changedInput; })
+      .reduce(function (sum, inp) { return sum + (parseInt(inp.value, 10) || 0); }, 0);
+
+    var max = SCHUSS_GESAMT - others;
+    if (max < 0) max = 0;
+    if (raw > max) {
+      changedInput.value = max;
+    }
   }
 
   function calculate() {

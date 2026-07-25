@@ -1,4 +1,4 @@
-var CACHE_NAME = "bds-speed-rechner-v2";
+var CACHE_NAME = "bds-speed-rechner-v3";
 var ASSETS = [
   "./",
   "./index.html",
