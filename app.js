@@ -81,6 +81,19 @@
     els.modalClose.addEventListener("click", closeModal);
     els.modal.querySelector(".modal-backdrop").addEventListener("click", closeModal);
 
+    els.btnExport = $("btn-export");
+    els.btnImport = $("btn-import");
+    els.importFile = $("import-file");
+    els.syncHint = $("sync-hint");
+
+    els.btnExport.addEventListener("click", exportSessions);
+    els.btnImport.addEventListener("click", function () { els.importFile.click(); });
+    els.importFile.addEventListener("change", function (e) {
+      var file = e.target.files[0];
+      if (file) importSessions(file);
+      els.importFile.value = "";
+    });
+
     updateSchuetzenListe();
     calculate();
   }
@@ -151,6 +164,90 @@
     var div = document.createElement("div");
     div.textContent = str;
     return div.innerHTML;
+  }
+
+  function showSyncHint(message, isError) {
+    els.syncHint.textContent = message;
+    els.syncHint.classList.toggle("error", !!isError);
+    els.syncHint.hidden = false;
+  }
+
+  function exportSessions() {
+    var sessions = loadSessions();
+    if (sessions.length === 0) {
+      showSyncHint("Kein Verlauf zum Exportieren vorhanden.", true);
+      return;
+    }
+    var blob = new Blob([JSON.stringify(sessions, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var now = new Date();
+    var stamp = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "bds-speed-verlauf-" + stamp + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showSyncHint(sessions.length + " Einträge exportiert.", false);
+  }
+
+  function isValidSession(s) {
+    return s && typeof s === "object" &&
+      typeof s.id === "string" &&
+      typeof s.schuetze === "string" &&
+      Array.isArray(s.zeiten) &&
+      typeof s.endergebnis === "number";
+  }
+
+  function importSessions(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var imported;
+      try {
+        imported = JSON.parse(reader.result);
+      } catch (e) {
+        showSyncHint("Datei konnte nicht gelesen werden (kein gültiges JSON).", true);
+        return;
+      }
+      if (!Array.isArray(imported)) {
+        showSyncHint("Datei hat kein gültiges Format.", true);
+        return;
+      }
+      var valid = imported.filter(isValidSession);
+      if (valid.length === 0) {
+        showSyncHint("Keine gültigen Einträge in der Datei gefunden.", true);
+        return;
+      }
+
+      var existing = loadSessions();
+      var existingIds = new Set(existing.map(function (s) { return s.id; }));
+      var added = 0;
+      valid.forEach(function (s) {
+        if (!existingIds.has(s.id)) {
+          existing.push(s);
+          existingIds.add(s.id);
+          added++;
+        }
+      });
+
+      existing.sort(function (a, b) {
+        return new Date(b.datumIso) - new Date(a.datumIso);
+      });
+
+      saveSessions(existing);
+      updateSchuetzenListe();
+      renderVerlauf(els.filterSchuetze.value);
+
+      var skipped = valid.length - added;
+      var msg = added + " neue Einträge importiert.";
+      if (skipped > 0) msg += " " + skipped + " bereits vorhanden (übersprungen).";
+      showSyncHint(msg, false);
+    };
+    reader.onerror = function () {
+      showSyncHint("Datei konnte nicht gelesen werden.", true);
+    };
+    reader.readAsText(file);
   }
 
   function saveSession() {

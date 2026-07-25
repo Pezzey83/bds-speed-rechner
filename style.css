@@ -265,6 +265,27 @@ main {
   color: #fff;
 }
 
+.sync-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.sync-actions .btn-secondary {
+  padding: 0.6rem 0.5rem;
+  font-size: 0.9rem;
+}
+
+.sync-hint {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+  color: var(--ok);
+}
+
+.sync-hint.error {
+  color: var(--danger);
+}
+
 .verlauf-liste {
   display: flex;
   flex-direction: column;

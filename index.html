@@ -126,6 +126,12 @@
     <section id="view-verlauf" class="view">
       <div class="card">
         <input type="text" id="filter-schuetze" placeholder="Nach Schütze filtern…">
+        <div class="sync-actions">
+          <button type="button" id="btn-export" class="btn-secondary">Exportieren</button>
+          <button type="button" id="btn-import" class="btn-secondary">Importieren</button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden>
+        </div>
+        <div id="sync-hint" class="sync-hint" hidden></div>
       </div>
       <div id="verlauf-liste" class="verlauf-liste"></div>
     </section>
