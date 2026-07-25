@@ -10,6 +10,8 @@
     kaliber: null
   };
 
+  var wasClamped = false;
+
   var els = {};
 
   function $(id) { return document.getElementById(id); }
@@ -120,6 +122,7 @@
     if (max < 0) max = 0;
     if (raw > max) {
       changedInput.value = max;
+      wasClamped = true;
     }
   }
 
@@ -146,8 +149,13 @@
     els.resEndergebnis.textContent = endergebnis;
 
     var erfasst = zehner + siebener + fehler;
-    els.shotHint.textContent = erfasst + " / " + SCHUSS_GESAMT + " Schuss erfasst";
-    els.shotHint.classList.toggle("warn", erfasst !== SCHUSS_GESAMT);
+    var hinweis = erfasst + " / " + SCHUSS_GESAMT + " Schuss erfasst";
+    if (wasClamped) {
+      hinweis += " — Grenze erreicht: erst ein anderes Feld verringern.";
+    }
+    els.shotHint.textContent = hinweis;
+    els.shotHint.classList.toggle("warn", erfasst !== SCHUSS_GESAMT || wasClamped);
+    wasClamped = false;
 
     return {
       zehner: zehner,
@@ -341,15 +349,21 @@
 
   function renderVerlauf(filter) {
     var sessions = loadSessions();
+    var gesamt = sessions.length;
+    var gefiltert = false;
     if (filter && filter.trim()) {
       var f = filter.trim().toLowerCase();
+      gefiltert = true;
       sessions = sessions.filter(function (s) {
         return s.schuetze.toLowerCase().indexOf(f) !== -1;
       });
     }
 
     if (sessions.length === 0) {
-      els.verlaufListe.innerHTML = '<div class="verlauf-empty">Noch keine Einträge.</div>';
+      var leerText = (gefiltert && gesamt > 0)
+        ? "Kein Schütze gefunden."
+        : "Noch keine Einträge.";
+      els.verlaufListe.innerHTML = '<div class="verlauf-empty">' + leerText + '</div>';
       return;
     }
 
