@@ -1,10 +1,10 @@
-var CACHE_NAME = "bds-speed-rechner-v3";
+var CACHE_NAME = "bds-speed-rechner-v4";
 var ASSETS = [
   "./",
   "./index.html",
-  "./style.css",
-  "./app.js",
-  "./manifest.json",
+  "./style.css?v=4",
+  "./app.js?v=4",
+  "./manifest.json?v=4",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
@@ -14,7 +14,11 @@ var ASSETS = [
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      return cache.addAll(ASSETS);
+      return Promise.all(ASSETS.map(function (url) {
+        return fetch(url, { cache: "reload" }).then(function (resp) {
+          return cache.put(url, resp);
+        });
+      }));
     })
   );
   self.skipWaiting();
