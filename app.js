@@ -153,7 +153,9 @@
     var erfasst = zehner + siebener + fehler;
     var hinweis = erfasst + " / " + SCHUSS_GESAMT + " Schuss erfasst";
     if (wasClamped) {
-      hinweis += " — " + clampOverage + " Treffer zu viel erfasst, Feld automatisch verringert.";
+      hinweis += (clampOverage > SCHUSS_GESAMT)
+        ? " — zu viele Treffer, Feld automatisch verringert."
+        : " — " + clampOverage + " Treffer zu viel erfasst, Feld automatisch verringert.";
     }
     els.shotHint.textContent = hinweis;
     els.shotHint.classList.toggle("warn", erfasst !== SCHUSS_GESAMT && !wasClamped);
