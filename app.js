@@ -344,7 +344,7 @@
   }
 
   function resetForm() {
-    els.schuetze.value = "";
+    els.schuetze.value = "Jud";
     els.zeitInputs.forEach(function (inp) { inp.value = ""; });
     els.treffer10.value = "";
     els.treffer7.value = "";
