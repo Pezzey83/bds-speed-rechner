@@ -12,6 +12,7 @@
 
   var wasClamped = false;
   var clampOverage = 0;
+  var editingId = null;
 
   var els = {};
 
@@ -38,6 +39,11 @@
     els.modalContent = $("detail-content");
     els.modalClose = $("modal-close");
     els.modalDelete = $("modal-delete");
+    els.modalEdit = $("modal-edit");
+    els.sortOrder = $("sort-order");
+    els.btnSave = $("btn-save");
+    els.editBanner = $("edit-banner");
+    els.editCancel = $("edit-cancel");
 
     document.querySelectorAll(".btn-group").forEach(function (group) {
       group.addEventListener("click", function (e) {
@@ -69,7 +75,7 @@
         els.views.forEach(function (v) {
           v.classList.toggle("active", v.id === "view-" + target);
         });
-        if (target === "verlauf") renderVerlauf();
+        if (target === "verlauf") renderVerlauf(els.filterSchuetze.value);
       });
     });
 
@@ -79,13 +85,21 @@
     });
 
     els.btnReset.addEventListener("click", resetForm);
+    els.editCancel.addEventListener("click", resetForm);
 
     els.filterSchuetze.addEventListener("input", function () {
+      renderVerlauf(els.filterSchuetze.value);
+    });
+    els.sortOrder.addEventListener("change", function () {
       renderVerlauf(els.filterSchuetze.value);
     });
 
     els.modalClose.addEventListener("click", closeModal);
     els.modal.querySelector(".modal-backdrop").addEventListener("click", closeModal);
+    els.modalEdit.addEventListener("click", function () {
+      if (!currentModalId) return;
+      startEdit(currentModalId);
+    });
 
     els.btnExport = $("btn-export");
     els.btnImport = $("btn-import");
@@ -151,7 +165,7 @@
     els.resEndergebnis.textContent = endergebnis;
 
     var erfasst = zehner + siebener + fehler;
-    var hinweis = erfasst + " / " + SCHUSS_GESAMT + " Schuss erfasst";
+    var hinweis = erfasst + " / " + SCHUSS_GESAMT + " Schüsse erfasst";
     if (wasClamped) {
       hinweis += (clampOverage > SCHUSS_GESAMT)
         ? " — zu viele Treffer, Feld automatisch verringert."
@@ -307,10 +321,8 @@
     }
 
     var result = calculate();
-    var now = new Date();
 
-    var session = {
-      id: "s" + now.getTime() + Math.random().toString(36).slice(2, 7),
+    var fieldsCommon = {
       schuetze: name,
       waffenart: state.waffenart,
       kaliber: state.kaliber,
@@ -320,20 +332,34 @@
       fehler: result.fehler,
       ergebnisTreffer: result.ergebnisTreffer,
       ergebnisZeiten: result.ergebnisZeiten,
-      endergebnis: result.endergebnis,
-      datumIso: now.toISOString(),
-      datumLabel: formatDateTime(now)
+      endergebnis: result.endergebnis
     };
 
     var sessions = loadSessions();
-    sessions.unshift(session);
-    saveSessions(sessions);
+
+    if (editingId) {
+      var idx = sessions.findIndex(function (s) { return s.id === editingId; });
+      if (idx !== -1) {
+        sessions[idx] = Object.assign({}, sessions[idx], fieldsCommon);
+      }
+      saveSessions(sessions);
+    } else {
+      var now = new Date();
+      var session = Object.assign({
+        id: "s" + now.getTime() + Math.random().toString(36).slice(2, 7),
+        datumIso: now.toISOString(),
+        datumLabel: formatDateTime(now)
+      }, fieldsCommon);
+      sessions.unshift(session);
+      saveSessions(sessions);
+    }
+
     updateSchuetzenListe();
     resetForm();
 
     els.tabs.forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-tab") === "verlauf"); });
     els.views.forEach(function (v) { v.classList.toggle("active", v.id === "view-verlauf"); });
-    renderVerlauf();
+    renderVerlauf(els.filterSchuetze.value);
   }
 
   function formatDateTime(d) {
@@ -356,7 +382,18 @@
     document.querySelectorAll(".btn-group button.selected").forEach(function (b) {
       b.classList.remove("selected");
     });
+    editingId = null;
+    els.editBanner.hidden = true;
+    els.btnSave.textContent = "Speichern";
     calculate();
+  }
+
+  function selectButton(groupName, value) {
+    var group = document.querySelector('[data-group="' + groupName + '"]');
+    if (!group || value == null) return;
+    Array.prototype.forEach.call(group.children, function (b) { b.classList.remove("selected"); });
+    var btn = group.querySelector('[data-value="' + value + '"]');
+    if (btn) { btn.classList.add("selected"); state[groupName] = value; }
   }
 
   function renderVerlauf(filter) {
@@ -369,6 +406,15 @@
       sessions = sessions.filter(function (s) {
         return s.schuetze.toLowerCase().indexOf(f) !== -1;
       });
+    }
+
+    var sortMode = els.sortOrder.value;
+    if (sortMode === "ergebnis-desc") {
+      sessions.sort(function (a, b) { return b.endergebnis - a.endergebnis; });
+    } else if (sortMode === "ergebnis-asc") {
+      sessions.sort(function (a, b) { return a.endergebnis - b.endergebnis; });
+    } else {
+      sessions.sort(function (a, b) { return new Date(b.datumIso) - new Date(a.datumIso); });
     }
 
     if (sessions.length === 0) {
@@ -399,6 +445,36 @@
   }
 
   var currentModalId = null;
+
+  function startEdit(id) {
+    var sessions = loadSessions();
+    var s = sessions.find(function (x) { return x.id === id; });
+    if (!s) return;
+
+    resetForm();
+    editingId = id;
+
+    els.schuetze.value = s.schuetze;
+    selectButton("waffenart", s.waffenart);
+    selectButton("kaliber", s.kaliber);
+
+    s.zeiten.forEach(function (z, i) {
+      if (els.zeitInputs[i]) els.zeitInputs[i].value = z > 0 ? z : "";
+    });
+    els.treffer10.value = s.zehner || "";
+    els.treffer7.value = s.siebener || "";
+    els.trefferFehler.value = s.fehler || "";
+
+    calculate();
+
+    els.editBanner.hidden = false;
+    els.btnSave.textContent = "Änderungen speichern";
+
+    closeModal();
+    els.tabs.forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-tab") === "neu"); });
+    els.views.forEach(function (v) { v.classList.toggle("active", v.id === "view-neu"); });
+    window.scrollTo(0, 0);
+  }
 
   function openModal(id) {
     var sessions = loadSessions();
@@ -439,7 +515,7 @@
       saveSessions(sessions);
       closeModal();
       updateSchuetzenListe();
-      renderVerlauf();
+      renderVerlauf(els.filterSchuetze.value);
     });
   });
 

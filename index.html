@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Speed-Rechner">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="manifest" href="manifest.json?v=9">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="manifest" href="manifest.json?v=10">
+<link rel="stylesheet" href="style.css?v=10">
 <title>BDS Speed-Rechner</title>
 </head>
 <body>
@@ -26,6 +26,10 @@
   <main>
 
     <section id="view-neu" class="view active">
+      <div class="edit-banner" id="edit-banner" hidden>
+        Eintrag wird bearbeitet
+        <button type="button" id="edit-cancel" class="link-btn">Abbrechen</button>
+      </div>
       <form id="session-form" autocomplete="off">
 
         <div class="card">
@@ -94,7 +98,7 @@
               <input type="number" id="treffer-fehler" class="treffer-input" inputmode="numeric" min="0" max="20" step="1" placeholder="0">
             </div>
           </div>
-          <div class="shot-hint" id="shot-hint">0 / 20 Schuss erfasst</div>
+          <div class="shot-hint" id="shot-hint">0 / 20 Schüsse erfasst</div>
         </div>
 
         <div class="card result-card">
@@ -126,6 +130,14 @@
     <section id="view-verlauf" class="view">
       <div class="card">
         <input type="text" id="filter-schuetze" placeholder="Nach Schütze filtern…">
+        <div class="field sort-field">
+          <label for="sort-order">Sortierung</label>
+          <select id="sort-order">
+            <option value="datum-desc">Datum (neueste zuerst)</option>
+            <option value="ergebnis-desc">Ergebnis (absteigend)</option>
+            <option value="ergebnis-asc">Ergebnis (aufsteigend)</option>
+          </select>
+        </div>
         <div class="sync-actions">
           <button type="button" id="btn-export" class="btn-secondary">Exportieren</button>
           <button type="button" id="btn-import" class="btn-secondary">Importieren</button>
@@ -144,12 +156,13 @@
   <div class="modal-content">
     <div id="detail-content"></div>
     <div class="modal-actions">
-      <button id="modal-delete" class="btn-danger" type="button">Eintrag löschen</button>
+      <button id="modal-edit" class="btn-primary" type="button">Bearbeiten</button>
+      <button id="modal-delete" class="btn-danger" type="button">Löschen</button>
       <button id="modal-close" class="btn-secondary" type="button">Schließen</button>
     </div>
   </div>
 </div>
 
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
